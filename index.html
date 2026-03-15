@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rangitoto College AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sora',sans-serif;background:#f0f4f8;height:100vh;display:flex;align-items:center;justify-content:center}
+#app{display:flex;flex-direction:column;height:92vh;max-height:760px;width:100%;max-width:820px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 32px rgba(0,0,0,0.12)}
+.header{background:#00214d;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo{width:34px;height:34px;border-radius:50%;background:#D4A017;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;color:#00214d;flex-shrink:0}
+.header h1{color:#fff;font-size:13px;font-weight:600}
+.header p{color:rgba(255,255,255,0.5);font-size:10px}
+.tabs{display:flex;border-bottom:1px solid #e8ecf0;flex-shrink:0;overflow-x:auto;background:#f8fafc}
+.tab{padding:10px 16px;font-size:12px;font-weight:500;color:#64748b;border:none;background:none;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;font-family:'Sora',sans-serif;flex-shrink:0;transition:all 0.15s}
+.tab:hover{color:#00214d}
+.tab.on{color:#00214d;border-bottom-color:#00214d;background:#fff}
+.panel{flex:1;overflow:hidden;display:none;flex-direction:column}
+.panel.on{display:flex}
+.msgs{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:9px;align-items:flex-start}
+.msg.me{flex-direction:row-reverse}
+.av{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600}
+.av.bot{background:#00214d;color:#D4A017}
+.av.me{background:#D4A017;color:#00214d}
+.bub{max-width:75%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.65;background:#f1f5f9;border:1px solid #e2e8f0;color:#1e293b}
+.msg.me .bub{background:#00214d;color:#fff;border-color:#00214d}
+.bottom{padding:12px 16px;border-top:1px solid #e8ecf0;background:#fff;flex-shrink:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.chip{font-size:11px;padding:5px 11px;border-radius:14px;border:1px solid #e2e8f0;background:#f8fafc;color:#64748b;cursor:pointer;font-family:'Sora',sans-serif;transition:all 0.15s}
+.chip:hover{border-color:#00214d;color:#00214d;background:#f0f4f8}
+.input-wrap{display:flex;align-items:center;gap:10px}
+.txtin{flex:1;min-width:0;padding:10px 14px;border-radius:22px;border:1.5px solid #e2e8f0;font-size:13px;font-family:'Sora',sans-serif;background:#f8fafc;color:#1e293b;outline:none;transition:border-color 0.15s}
+.txtin:focus{border-color:#00214d;background:#fff}
+.sendbtn{width:40px;height:40px;min-width:40px;border-radius:50%;background:#00214d;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity 0.15s}
+.sendbtn:hover{opacity:0.85}
+.sendbtn svg{width:15px;height:15px;fill:#fff;display:block}
+.dot{width:6px;height:6px;border-radius:50%;background:#94a3b8;animation:bop 1.2s infinite;display:inline-block;margin:0 2px}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.scroll{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+.fi{width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #e2e8f0;font-size:13px;font-family:'Sora',sans-serif;background:#f8fafc;color:#1e293b;outline:none;transition:border-color 0.15s}
+.fi:focus{border-color:#00214d;background:#fff}
+textarea.fi{resize:vertical;min-height:90px}
+.btn{padding:10px 20px;background:#00214d;color:#fff;border:none;border-radius:8px;font-size:13px;font-family:'Sora',sans-serif;font-weight:500;cursor:pointer;transition:opacity 0.15s}
+.btn:hover{opacity:0.85}
+.btn:disabled{opacity:0.45;cursor:not-allowed}
+.btn.out{background:none;border:1.5px solid #e2e8f0;color:#475569}
+.btn.out:hover{border-color:#00214d;color:#00214d}
+.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px}
+.qbtn{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:8px;border:1.5px solid #e2e8f0;background:#fff;color:#1e293b;font-size:13px;font-family:'Sora',sans-serif;cursor:pointer;margin-bottom:8px;transition:all 0.15s}
+.qbtn:hover{border-color:#00214d;color:#00214d}
+.qbtn.ok{background:#f0fdf4;border-color:#22c55e;color:#15803d}
+.qbtn.ng{background:#fef2f2;border-color:#ef4444;color:#b91c1c}
+.fc{width:100%;height:190px;perspective:700px;cursor:pointer;margin:8px 0}
+.fc-in{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.45s}
+.fc-in.flip{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.fc-f{background:#00214d;color:#fff;font-size:15px;font-weight:500}
+.fc-b{background:#f8fafc;border:1.5px solid #e2e8f0;transform:rotateY(180deg);font-size:13px;line-height:1.6;color:#1e293b}
+.fb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.fb-c{text-align:center;background:#f8fafc;border-radius:8px;padding:12px;border:1px solid #e2e8f0}
+.fb-c .n{font-size:22px;font-weight:600}
+.fb-c .l{font-size:10px;color:#64748b;margin-top:3px}
+.bar{height:5px;border-radius:3px;background:#e2e8f0;margin:8px 0}
+.bar-f{height:100%;border-radius:3px;transition:width 0.6s}
+.dayw{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:10px}
+.dh{padding:9px 14px;background:#00214d;color:#fff;font-size:12px;font-weight:600;display:flex;justify-content:space-between}
+.dt{padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.ti{display:flex;align-items:center;gap:8px;font-size:12px;color:#334155}
+.td{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="logo">RC</div>
+    <div><h1>Rangitoto College AI</h1><p>Student Learning Assistant</p></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="go('qa',this)">💬 Q&amp;A</button>
+    <button class="tab" onclick="go('hw',this)">📚 Homework</button>
+    <button class="tab" onclick="go('qz',this)">✏️ Quiz</button>
+    <button class="tab" onclick="go('fc',this)">🃏 Flashcards</button>
+    <button class="tab" onclick="go('es',this)">📝 Essay</button>
+    <button class="tab" onclick="go('pl',this)">📅 Planner</button>
+  </div>
+
+  <!-- Q&A -->
+  <div class="panel on" id="p-qa">
+    <div class="msgs" id="m-qa"></div>
+    <div class="bottom">
+      <div class="chips" id="ch-qa"></div>
+      <div class="input-wrap">
+        <input class="txtin" id="i-qa" placeholder="Ask anything about your subjects..." onkeydown="if(event.key==='Enter')send('qa')">
+        <button class="sendbtn" onclick="send('qa')"><svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Homework -->
+  <div class="panel" id="p-hw">
+    <div class="msgs" id="m-hw"></div>
+    <div class="bottom">
+      <div class="chips" id="ch-hw"></div>
+      <div class="input-wrap">
+        <input class="txtin" id="i-hw" placeholder="Describe your homework problem..." onkeydown="if(event.key==='Enter')send('hw')">
+        <button class="sendbtn" onclick="send('hw')"><svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="panel" id="p-qz">
+    <div class="scroll">
+      <div id="qz-setup">
+        <span class="lbl">Topic</span>
+        <input class="fi" id="qz-topic" placeholder="e.g. Algebra, World War 1, Photosynthesis" style="margin-bottom:12px">
+        <span class="lbl">Difficulty</span>
+        <select class="fi" id="qz-diff" style="margin-bottom:14px">
+          <option>Easy (NCEA Level 1)</option>
+          <option selected>Medium (NCEA Level 2)</option>
+          <option>Hard (NCEA Level 3)</option>
+        </select>
+        <button class="btn" onclick="runQuiz()">Generate Quiz</button>
+      </div>
+      <div id="qz-game" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- Flashcards -->
+  <div class="panel" id="p-fc">
+    <div class="scroll">
+      <div id="fc-setup">
+        <span class="lbl">Topic for flashcards</span>
+        <input class="fi" id="fc-topic" placeholder="e.g. Trigonometry, The Cold War..." style="margin-bottom:14px">
+        <button class="btn" onclick="runFlash()">Generate Flashcards</button>
+      </div>
+      <div id="fc-cards" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- Essay -->
+  <div class="panel" id="p-es">
+    <div class="scroll">
+      <span class="lbl">Paste your essay or paragraph</span>
+      <textarea class="fi" id="es-text" placeholder="Paste your writing here..."></textarea>
+      <span class="lbl" style="margin-top:4px">Essay type</span>
+      <select class="fi" id="es-type" style="margin-bottom:14px">
+        <option>Argumentative</option>
+        <option>Descriptive</option>
+        <option>Analytical</option>
+        <option>Report</option>
+      </select>
+      <button class="btn" id="es-btn" onclick="runEssay()">Get Feedback</button>
+      <div id="es-out" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- Planner -->
+  <div class="panel" id="p-pl">
+    <div class="scroll">
+      <div id="pl-setup">
+        <span class="lbl">Your upcoming exams (one per line)</span>
+        <textarea class="fi" id="pl-exams" placeholder="Maths - 20 March&#10;English - 25 March&#10;Science - 28 March"></textarea>
+        <span class="lbl" style="margin-top:4px">Days to plan</span>
+        <select class="fi" id="pl-days" style="margin-bottom:14px">
+          <option value="3">3 days</option>
+          <option value="5" selected>5 days</option>
+          <option value="7">1 week</option>
+        </select>
+        <button class="btn" onclick="runPlanner()">Generate Study Plan</button>
+      </div>
+      <div id="pl-out"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var hist={qa:[],hw:[]};
+var qdata=[],qidx=0,qscore=0;
+var fdata=[],fidx=0;
+var chips_qa=['What is NCEA?','Explain Pythagoras','What is photosynthesis?','How to write an essay intro','What caused WW1?'];
+var chips_hw=['Break this down step by step','What concept do I need?','Help me check my working','I don\'t understand this'];
+
+function go(id,el){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
+  el.classList.add('on');
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
+  document.getElementById('p-'+id).classList.add('on');
+}
+
+function addMsg(pid,role,txt){
+  var c=document.getElementById('m-'+pid);
+  var w=document.createElement('div');
+  w.className='msg'+(role==='me'?' me':'');
+  var av=document.createElement('div');av.className='av '+(role==='me'?'me':'bot');av.textContent=role==='me'?'You':'RC';
+  var b=document.createElement('div');b.className='bub';b.innerHTML=txt.replace(/\n/g,'<br>');
+  w.appendChild(av);w.appendChild(b);c.appendChild(w);c.scrollTop=c.scrollHeight;
+}
+
+function typing(pid){
+  var c=document.getElementById('m-'+pid);
+  var w=document.createElement('div');w.className='msg';w.id='tp-'+pid;
+  var av=document.createElement('div');av.className='av bot';av.textContent='RC';
+  var b=document.createElement('div');b.className='bub';
+  b.innerHTML='<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+  w.appendChild(av);w.appendChild(b);c.appendChild(w);c.scrollTop=c.scrollHeight;
+}
+function rmTyping(pid){var t=document.getElementById('tp-'+pid);if(t)t.remove();}
+
+function setChips(pid,list){
+  var c=document.getElementById('ch-'+pid);if(!c)return;c.innerHTML='';
+  list.forEach(function(txt){
+    var b=document.createElement('button');b.className='chip';b.textContent=txt;
+    b.onclick=function(){document.getElementById('i-'+pid).value=txt;send(pid);};
+    c.appendChild(b);
+  });
+}
+
+async function ai(messages,sys){
+  var r=await fetch('/api/chat',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({messages:messages,system:sys})
+  });
+  var d=await r.json();
+  if(d.error)throw new Error(d.error);
+  return d.text;
+}
+
+function boot(){
+  addMsg('qa','bot','Kia ora! I\'m your Rangitoto College AI assistant. Ask me anything about your subjects — Maths, English, Science, History, Biology and more. What would you like to know?');
+  setChips('qa',chips_qa);
+  addMsg('hw','bot','Kia ora! I\'m your homework tutor. I\'ll guide you step by step without just handing you the answer — because that\'s how real learning happens! What are you working on?');
+  setChips('hw',chips_hw);
+}
+
+async function send(pid){
+  var inp=document.getElementById('i-'+pid);
+  var txt=inp.value.trim();if(!txt)return;
+  inp.value='';
+  var ch=document.getElementById('ch-'+pid);if(ch)ch.innerHTML='';
+  addMsg(pid,'me',txt);
+  hist[pid].push({role:'user',content:txt});
+  typing(pid);
+  var hw=pid==='hw';
+  var sys=hw
+    ?'You are a supportive homework tutor at Rangitoto College Auckland. Guide students step-by-step WITHOUT giving direct answers. Use hints and Socratic questions. Be warm and keep replies under 120 words.'
+    :'You are a helpful school assistant at Rangitoto College Auckland. Answer subject questions clearly at NCEA level. Be friendly, use simple language and examples. Keep replies under 120 words.';
+  try{
+    var reply=await ai(hist[pid].slice(),sys);
+    rmTyping(pid);hist[pid].push({role:'assistant',content:reply});
+    addMsg(pid,'bot',reply);setChips(pid,hw?chips_hw:chips_qa);
+  }catch(e){rmTyping(pid);addMsg(pid,'bot','Sorry, something went wrong: '+e.message);}
+}
+
+async function runQuiz(){
+  var topic=document.getElementById('qz-topic').value.trim()||'General knowledge';
+  var diff=document.getElementById('qz-diff').value;
+  document.getElementById('qz-setup').style.display='none';
+  var g=document.getElementById('qz-game');g.style.display='block';
+  g.innerHTML='<div style="text-align:center;padding:30px;color:#64748b;font-size:13px">Generating quiz on <strong>'+topic+'</strong>...<br><br><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+  try{
+    var p='Create 5 multiple choice questions about "'+topic+'" at level: '+diff+' for NZ NCEA students. Return ONLY a JSON array, no markdown: [{"q":"Question?","opts":["A","B","C","D"],"ans":0}] where ans is the 0-based index of the correct answer.';
+    var res=await ai([{role:'user',content:p}],'Return only a valid JSON array. No markdown, no explanation.');
+    qdata=JSON.parse(res.replace(/```json|```/g,'').trim());qidx=0;qscore=0;renderQ();
+  }catch(e){g.innerHTML='<p style="color:#64748b;font-size:13px">Could not generate quiz. Try again.</p><button class="btn out" style="margin-top:10px" onclick="resetQuiz()">Back</button>';}
+}
+
+function renderQ(){
+  var g=document.getElementById('qz-game');
+  if(qidx>=qdata.length){
+    var pct=Math.round(qscore/qdata.length*100);
+    var msg=pct>=80?'Excellent work! 🎉':pct>=60?'Good effort! Keep studying 📚':'Keep practising — you\'ve got this! 💪';
+    g.innerHTML='<div class="card" style="text-align:center"><div style="font-size:40px;font-weight:600;color:#00214d;margin-bottom:8px">'+pct+'%</div><div style="font-size:14px;font-weight:500;margin-bottom:4px">'+qscore+' / '+qdata.length+' correct</div><div style="font-size:13px;color:#64748b;margin-bottom:18px">'+msg+'</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn" onclick="runQuiz()">Try Again</button><button class="btn out" onclick="resetQuiz()">New Topic</button></div></div>';
+    return;
+  }
+  var q=qdata[qidx];
+  g.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:12px;color:#64748b">Question '+(qidx+1)+' of '+qdata.length+'</span><span style="font-size:13px;font-weight:600;color:#00214d">Score: '+qscore+'</span></div><div class="card"><p style="font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px">'+q.q+'</p>'+q.opts.map(function(o,i){return '<button class="qbtn" onclick="pickA('+i+')">'+String.fromCharCode(65+i)+'. '+o+'</button>';}).join('')+'</div>';
+}
+
+function pickA(i){
+  var q=qdata[qidx];
+  document.querySelectorAll('.qbtn').forEach(function(b,j){
+    b.onclick=null;
+    if(j===q.ans)b.classList.add('ok');
+    else if(j===i&&i!==q.ans)b.classList.add('ng');
+  });
+  if(i===q.ans)qscore++;
+  setTimeout(function(){qidx++;renderQ();},900);
+}
+
+function resetQuiz(){
+  document.getElementById('qz-setup').style.display='block';
+  var g=document.getElementById('qz-game');g.style.display='none';g.innerHTML='';
+}
+
+async function runFlash(){
+  var topic=document.getElementById('fc-topic').value.trim()||'General knowledge';
+  document.getElementById('fc-setup').style.display='none';
+  var out=document.getElementById('fc-cards');out.style.display='block';
+  out.innerHTML='<div style="text-align:center;padding:30px;color:#64748b;font-size:13px">Creating flashcards for <strong>'+topic+'</strong>...<br><br><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+  try{
+    var p='Create 6 flashcards about "'+topic+'" for NCEA students. Return ONLY a JSON array: [{"f":"Term or question","b":"Definition or answer"}]. No markdown.';
+    var res=await ai([{role:'user',content:p}],'Return only a valid JSON array of flashcards.');
+    fdata=JSON.parse(res.replace(/```json|```/g,'').trim());fidx=0;renderFlash();
+  }catch(e){out.innerHTML='<p style="color:#64748b;font-size:13px">Could not generate. Try again.</p><button class="btn out" style="margin-top:10px" onclick="resetFlash()">Back</button>';}
+}
+
+function renderFlash(){
+  var out=document.getElementById('fc-cards');var fc=fdata[fidx];
+  out.innerHTML='<p style="font-size:12px;color:#64748b;margin-bottom:6px">Card '+(fidx+1)+' of '+fdata.length+' — tap to flip</p><div class="fc" onclick="this.querySelector(\'.fc-in\').classList.toggle(\'flip\')"><div class="fc-in"><div class="fc-f">'+fc.f+'</div><div class="fc-b">'+fc.b+'</div></div></div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn out" style="font-size:12px;padding:7px 14px" onclick="mvF(-1)">← Prev</button><button class="btn out" style="font-size:12px;padding:7px 14px" onclick="mvF(1)">Next →</button><button class="btn out" style="font-size:12px;padding:7px 14px" onclick="resetFlash()">New Topic</button></div>';
+}
+
+function mvF(d){fidx=(fidx+d+fdata.length)%fdata.length;renderFlash();}
+
+function resetFlash(){
+  document.getElementById('fc-setup').style.display='block';
+  var o=document.getElementById('fc-cards');o.style.display='none';o.innerHTML='';
+}
+
+async function runEssay(){
+  var txt=document.getElementById('es-text').value.trim();
+  var type=document.getElementById('es-type').value;
+  if(!txt||txt.length<40){alert('Please paste some text first (at least 40 characters).');return;}
+  var btn=document.getElementById('es-btn');btn.disabled=true;btn.textContent='Analysing...';
+  document.getElementById('es-out').innerHTML='<div style="text-align:center;padding:16px;color:#64748b;font-size:13px"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+  try{
+    var p='Analyse this '+type+' essay from a Rangitoto College student. Return ONLY valid JSON (no markdown): {"structure":{"score":75,"comment":"brief feedback"},"grammar":{"score":80,"comment":"brief feedback"},"argument":{"score":70,"comment":"brief feedback"},"overall":"One encouraging sentence with one specific tip."} Scores out of 100. Essay: "'+txt.substring(0,1000)+'"';
+    var res=await ai([{role:'user',content:p}],'You are an English teacher. Return only valid JSON.');
+    var d=JSON.parse(res.replace(/```json|```/g,'').trim());
+    var avg=Math.round((d.structure.score+d.grammar.score+d.argument.score)/3);
+    var col=avg>=75?'#16a34a':avg>=55?'#d97706':'#dc2626';
+    var html='<div class="fb-grid"><div class="fb-c"><div class="n" style="color:'+col+'">'+d.structure.score+'</div><div class="l">Structure</div></div><div class="fb-c"><div class="n" style="color:'+col+'">'+d.grammar.score+'</div><div class="l">Grammar</div></div><div class="fb-c"><div class="n" style="color:'+col+'">'+d.argument.score+'</div><div class="l">Argument</div></div></div>';
+    ['structure','grammar','argument'].forEach(function(k){
+      html+='<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#475569">'+k+'</span><span style="font-weight:600;color:'+col+'">'+d[k].score+'/100</span></div><div class="bar"><div class="bar-f" style="width:'+d[k].score+'%;background:'+col+'"></div></div><div style="font-size:12.5px;color:#475569;line-height:1.5">'+d[k].comment+'</div></div>';
+    });
+    html+='<div class="card" style="border-left:3px solid #00214d"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#475569;margin-bottom:6px">Overall feedback</div><div style="font-size:13px;color:#334155;line-height:1.6">'+d.overall+'</div></div>';
+    document.getElementById('es-out').innerHTML=html;
+  }catch(e){document.getElementById('es-out').innerHTML='<p style="color:#64748b;font-size:13px">Could not analyse. Please try again.</p>';}
+  btn.disabled=false;btn.textContent='Get Feedback';
+}
+
+function runPlanner(){
+  var exams=document.getElementById('pl-exams').value.trim();
+  var days=parseInt(document.getElementById('pl-days').value);
+  var list=exams?exams.split('\n').filter(function(e){return e.trim();}):['General revision'];
+  var cols={Maths:'#00214d',English:'#D4A017',Science:'#16a34a',History:'#92400e',Biology:'#7c3aed',Geography:'#0369a1'};
+  var today=new Date();var dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var html='<button class="btn out" style="font-size:11px;padding:6px 12px;margin-bottom:14px" onclick="resetPlanner()">← New Plan</button>';
+  for(var d=0;d<days;d++){
+    var dt=new Date(today);dt.setDate(today.getDate()+d);
+    var label=dn[dt.getDay()]+' '+dt.toLocaleDateString('en-NZ',{month:'short',day:'numeric'});
+    var sess=[];
+    list.forEach(function(e,i){
+      if(d%list.length===i%list.length){
+        var name=e.split('-')[0].trim();
+        var ck=Object.keys(cols).find(function(k){return name.toLowerCase().includes(k.toLowerCase());});
+        sess.push({n:name,c:ck?cols[ck]:'#00214d',t:d%2===0?'4:00–5:00pm':'6:00–7:00pm'});
+      }
+    });
+    sess.push({n:'Practice questions',c:'#0369a1',t:'Evening'});
+    html+='<div class="dayw"><div class="dh"><span>'+label+'</span><span>'+sess.length+' sessions</span></div><div class="dt">'+sess.map(function(s){return '<div class="ti"><div class="td" style="background:'+s.c+'"></div><span>'+s.n+'</span><span style="font-size:11px;color:#64748b;margin-left:auto">'+s.t+'</span></div>';}).join('')+'</div></div>';
+  }
+  document.getElementById('pl-setup').style.display='none';
+  var o=document.getElementById('pl-out');o.innerHTML=html;
+}
+
+function resetPlanner(){
+  document.getElementById('pl-setup').style.display='block';
+  document.getElementById('pl-out').innerHTML='';
+}
+
+boot();
+</script>
+</body>
+</html>
